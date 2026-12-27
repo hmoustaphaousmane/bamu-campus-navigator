@@ -1,0 +1,18 @@
+{
+	"type": "FeatureCollection",
+	"features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Main Entrance",
+        "category": "Entrance",
+        "verified": "unverified",
+        "source": "approcimate OSM node"
+      },
+      "geopmetry": {
+          "type": "Point",
+          "coordinates": [75.3140017, 19.8930787]
+        }
+    }
+  ]
+}

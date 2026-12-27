@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Map, setWorkerUrl } from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+import { Map, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import EntranceMarker from "./EntranceMarker";
 
 // Configure the MapLibre v6 worker for Next.js/Turbopack
 setWorkerUrl(
@@ -14,6 +15,8 @@ setWorkerUrl(
 
 export default function MapComponent() {
   const mapContainer = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapLibreMap | null>(null); // Actual MapLibre map instance
+  const [mapInstance, setMapInstance] = useState<MapLibreMap | null>(null);
 
   useEffect(() => {
     if (!mapContainer.current) return;
@@ -35,26 +38,42 @@ export default function MapComponent() {
       bearing: 0,
     });
 
-    map.on("load", () => {
-      console.log("MapLibre map loaded successfully");
-    });
+    // Store the MapLibre instance
+    mapRef.current = map;
 
-    map.on("error", (event) => {
+    const handleLoad = () => {
+      console.log("MapLibre map loaded successfully");
+      setMapInstance(map);
+    };
+
+    const handleError = (event: { error?: Error }) => {
       console.error("MapLibre error:", event.error);
-    });
+    };
+
+    map.on("load", handleLoad);
+    map.on("error", handleError);
 
     return () => {
+      map.off("load", handleLoad);
+      map.off("error", handleError);
+
+      if (mapRef.current === map) mapRef.current = null;
+
       map.remove();
     };
   }, []);
 
   return (
-    <div
-      ref={mapContainer}
-      style={{
-        width: "100%",
-        height: "500px",
-      }}
-    />
+    <>
+      <div
+        ref={mapContainer}
+        style={{
+          width: "100%",
+          height: "500px",
+        }}
+      />
+
+      {mapInstance && <EntranceMarker map={mapInstance} />}
+    </>
   );
 }
